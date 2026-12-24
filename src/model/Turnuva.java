@@ -1,4 +1,5 @@
 package model;
+import exception.GecersizDegerException;
 import exception.KadroGecersizException;
 import exception.KayitKapaliException;
 import java.time.LocalDate;
@@ -22,34 +23,80 @@ public abstract class Turnuva implements Eslestirilebilir, Kaydedilebilir {
         this(sonrakiTurnuvaNo++, ad, oyun, format, baslangicTarihi, kayitSonTarihi, turArasiGun);
     }
     protected Turnuva(int turnuvaNo, String ad, Oyun oyun, MacFormati format, LocalDate baslangicTarihi, LocalDate kayitSonTarihi, int turArasiGun){
-        this.turnuvaNo= turnuvaNo;
-        this.ad=ad;
-        this.oyun=oyun;
-        this.format=format;
-        this.baslangicTarihi = baslangicTarihi;
-        this.kayitSonTarihi=kayitSonTarihi;
-        this.turArasiGun=turArasiGun;
-        this.katilimcilar= new ArrayList<>();
-        this.turlar= new TreeMap<>();
-        this.oynananMacSayisi=0;
+    if (turnuvaNo<1)
+        throw new GecersizDegerException("Turnuva numarası 0 dan büyük olmadılır");
+    if (oyun ==null || format == null)
+        throw new GecersizDegerException("oyun ve maç formatı girilmelidir");
+    if (baslangicTarihi == null || kayitSonTarihi == null)
+        throw new GecersizDegerException("tarihler boş olamaz");
+    if (turArasiGun < 0)
+        throw new GecersizDegerException("Turlar arası gör negatif olamaz");
+    this.turnuvaNo = turnuvaNo;
+    setAd(ad);
+    this.oyun=oyun;
+    this.format=format;
+    this.baslangicTarihi=baslangicTarihi;
+    this.kayitSonTarihi=kayitSonTarihi;
+    this.turArasiGun=turArasiGun;
+    this.katilimcilar= new ArrayList<>();
+    this.turlar = new TreeMap<>();
+    this.oynananMacSayisi= 0;
     }
     public abstract String formatAdi();
     public abstract boolean bittiMi();
     public abstract Katilimci sampiyon();
     //Katılımcı ekleme
     public void katilimciEkle(Katilimci k) throws KayitKapaliException, KadroGecersizException{
-        throw new UnsupportedOperationException("22");
+        if (k == null)
+            throw new GecersizDegerException("Katılımcı olmak zorunda");
+        if(LocalDate.now().isAfter(kayitSonTarihi) || !turlar.isEmpty())
+            throw new KayitKapaliException("Kaytılar kapandı. Son tarih:"+ kayitSonTarihi);
+        if (!k.oyunaUygunMu(this.oyun))
+            throw new KadroGecersizException(k.getAd() + "bu oyun için uygun değil: "+ oyun);
+        katilimcilar.add(k);
     }
     //Checkin yapan katılımcılar
     public List<Katilimci> checkInYapanlar(){
-        throw new UnsupportedOperationException("22");
+        List<Katilimci> hazirlar = new ArrayList<>();
+        for (Katilimci k : katilimcilar){
+            if(!k.isCheckInYapti())
+                continue;
+            hazirlar.add(k);
+        }
+        return hazirlar;
     }
     protected Mac yeniMacOlustur(Katilimci a,Katilimci b, int turNo){
-        throw new UnsupportedOperationException("22");
+        LocalDate macGunu = baslangicTarihi.plusDays((long)(turNo-1)*turArasiGun);
+        Mac mac = new Mac(turnuvaNo,a,b,format,macGunu,turNo);
+        if(!turlar.containsKey(turNo))
+            turlar.put(turNo, new ArrayList<>());
+        turlar.get(turNo).add(mac);
+        return mac;
     }
     //Biten maç için güncellemeler
     public final synchronized void sonucuIsle(Mac mac){
-        throw new UnsupportedOperationException("23");
+        if (mac == null || tamamlananMaclar.contains(mac) || !mac.seriBittiMi())
+            return;
+        if (mac.getDurum() != MacDurumu.HUKMEN)
+            mac.durumAyarla(MacDurumu.OYNANDI);
+        if (mac.getTaraf2() != null){
+            long toplam1 = 0;
+            long toplam2 = 0;
+            for (OyunSonucu o : mac.getOyunlar()){
+                toplam1 += o.getSkor1();
+                toplam2 += o.getSkor2();
+            }
+            Katilimci kazanan = mac.kazananGetir();
+            boolean birinciKazandi = mac.getTaraf1().equals(kazanan);
+            mac.getTaraf1().sonucEkle(toplam1,toplam2, birinciKazandi);
+            mac.getTaraf2().sonucEkle(toplam2,toplam1,!birinciKazandi);
+            //hükmen galibiyet durumu yoksa elo hesaplama işlemi
+        }
+        tamamlananMaclar.add(mac);
+        oynananMacSayisi++;
+    }
+    protected String turKodu(){
+        return "genel";
     }
     public static void sayaciGuncelle(int enBuyukTurnuvaNo){
         if(enBuyukTurnuvaNo >= sonrakiTurnuvaNo)
@@ -60,7 +107,8 @@ public abstract class Turnuva implements Eslestirilebilir, Kaydedilebilir {
     }
     @Override
     public String dosyaSatirinaDonustur(){
-        throw new UnsupportedOperationException("22");
+        return "TURNUVA;" + turnuvaNo + ";" + ad + ";" + oyun.name() + ";" + turKodu()
+                + ";" + format.name() + ";" + baslangicTarihi + ";" + kayitSonTarihi + ";" + turArasiGun;
     }
     @Override
     public String kayitTuru(){
@@ -79,7 +127,11 @@ public abstract class Turnuva implements Eslestirilebilir, Kaydedilebilir {
     }
 
     public void setAd(String ad) {
-        this.ad = ad;
+        if (ad == null || ad.trim().isEmpty())
+            throw new GecersizDegerException("Turnuva adı girilmedilir");
+        if(ad.contains(";"))
+            throw new GecersizDegerException("Turnuva adı ; içermemellidr");
+        this.ad =ad.trim();
     }
 
     public static int getSonrakiTurnuvaNo() {
