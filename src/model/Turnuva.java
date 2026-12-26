@@ -6,6 +6,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
+import java.util.Locale;
+import util.EloHesaplayici;
 public abstract class Turnuva implements Eslestirilebilir, Kaydedilebilir {
     private static int sonrakiTurnuvaNo = 1;
     private final int turnuvaNo;
@@ -91,6 +93,9 @@ public abstract class Turnuva implements Eslestirilebilir, Kaydedilebilir {
             mac.getTaraf1().sonucEkle(toplam1,toplam2, birinciKazandi);
             mac.getTaraf2().sonucEkle(toplam2,toplam1,!birinciKazandi);
             //hükmen galibiyet durumu yoksa elo hesaplama işlemi
+            if (mac.getDurum() != MacDurumu.HUKMEN)
+                EloHesaplayici.guncelle(mac.getTaraf1(),mac.getTaraf2(),birinciKazandi);
+
         }
         tamamlananMaclar.add(mac);
         oynananMacSayisi++;
@@ -103,7 +108,24 @@ public abstract class Turnuva implements Eslestirilebilir, Kaydedilebilir {
             sonrakiTurnuvaNo = enBuyukTurnuvaNo+1;
     }
     public static Turnuva satirdanOlustur(String[] alanlar){
-        throw new UnsupportedOperationException("Alt sınıflar");
+        int no = Integer.parseInt(alanlar[1].trim());
+        String ad = alanlar[2].trim();
+        Oyun oyun = Oyun.valueOf(alanlar[3].trim().toUpperCase(Locale.ROOT));
+        String tur = alanlar[4].trim().toLowerCase(Locale.ROOT);
+        MacFormati format = MacFormati.valueOf(alanlar[5].trim().toUpperCase(Locale.ROOT));
+        LocalDate baslangic = LocalDate.parse(alanlar[6].trim());
+        LocalDate kayitSon  = LocalDate.parse(alanlar[7].trim());
+        int turArasiGun = Integer.parseInt(alanlar[8].trim());
+        switch (tur){
+            case "LIG":
+                return new LigTurnuvasi(no,ad,oyun,format,baslangic,kayitSon,turArasiGun);
+            case "CIFT_LIG":
+                return new CiftDevreliLigTurnuvasi(no,ad,oyun,format,baslangic,kayitSon,turArasiGun);
+            case "ELEME":
+                return new EleminasyonTurnuvasi(no,ad,oyun,format,baslangic,kayitSon,turArasiGun);
+            default:
+                throw new GecersizDegerException("Bilinmeyen turnuva türü: " + tur);
+        }
     }
     @Override
     public String dosyaSatirinaDonustur(){
