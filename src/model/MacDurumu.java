@@ -1,6 +1,6 @@
 package model;
 
-// bi macin basindan sonuna kadar alabilecegi durumlari burda tutuyoz
+// bi macin basindan sonuna kadar alabilecegi durumlari burda tutuluyor
 public enum MacDurumu {
     PLANLANDI, // eslestirme yapildi ama mac daha baslamadi
     OYNANIYOR, // seri devam ediyor mesela bo3 te ilk oyun bitti
