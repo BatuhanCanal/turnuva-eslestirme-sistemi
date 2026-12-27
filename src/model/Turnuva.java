@@ -111,7 +111,7 @@ public abstract class Turnuva implements Eslestirilebilir, Kaydedilebilir {
         int no = Integer.parseInt(alanlar[1].trim());
         String ad = alanlar[2].trim();
         Oyun oyun = Oyun.valueOf(alanlar[3].trim().toUpperCase(Locale.ROOT));
-        String tur = alanlar[4].trim().toLowerCase(Locale.ROOT);
+        String tur = alanlar[4].trim().toUpperCase(Locale.ROOT);
         MacFormati format = MacFormati.valueOf(alanlar[5].trim().toUpperCase(Locale.ROOT));
         LocalDate baslangic = LocalDate.parse(alanlar[6].trim());
         LocalDate kayitSon  = LocalDate.parse(alanlar[7].trim());
