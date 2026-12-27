@@ -1,67 +1,99 @@
 package model;
+
 import exception.GecersizDegerException;
 import exception.GecersizSkorException;
-//Not tek bir oyunun sonucunu tutmak için
-public class OyunSonucu {
-    private int oyunNo; //serideki kaçıcı oyun olduğunu tutacak
-    private long skor1; //1. takım skor
-    private long skor2; // 2.takım skor
-    private String  aciklama; // gerekli durumlarda kullanmak için
 
-    public OyunSonucu(int oyunNo, long skor1, long skor2){
-        this(oyunNo,skor1,skor2,"");
+// bo1 bo3 bo5 gibi serilerin icindeki tek bi oyunun skorunu tutuyo
+// osu gibi oyunlarda skor milyonlara ciktigi icin int yerine long kullandik
+public class OyunSonucu {
+
+    private int oyunNo;      // serideki kacinci oyun oldugu (1, 2, 3...)
+    private long skor1;      // 1. tarafin skoru
+    private long skor2;      // 2. tarafin skoru
+    private String aciklama; // harita ya da beatmap adi gibi istege bagli not
+
+    // aciklama girilmeden oyun sonucu olusturmak icin
+    public OyunSonucu(int oyunNo, long skor1, long skor2) {
+        this(oyunNo, skor1, skor2, "");
     }
-    public OyunSonucu(int oyunNo, long skor1, long skor2, String aciklama){
+
+    // tum alanlari setter ustunden dogrulayarak nesneyi kuruyo
+    public OyunSonucu(int oyunNo, long skor1, long skor2, String aciklama) {
         setOyunNo(oyunNo);
         setSkorlar(skor1, skor2);
         setAciklama(aciklama);
     }
-    public int getOyunNo(){
+
+    // serideki oyun numarasini veriyo
+    public int getOyunNo() {
         return oyunNo;
     }
-    public void setOyunNo(int oyunNo){
-        if (oyunNo <= 0)
-            throw new GecersizDegerException("oyun numarası 1 den küçük olamaz");
-        this.oyunNo= oyunNo;
+
+    // oyun numarasi 0 ya da eksi gelirse direkt hata firlatiyor
+    public void setOyunNo(int oyunNo) {
+        if (oyunNo <= 0) {
+            throw new GecersizDegerException("Oyun numarası 1'den küçük olamaz.");
+        }
+        this.oyunNo = oyunNo;
     }
-    public long getSkor1(){
+
+    // 1. tarafin skorunu veriyor
+    public long getSkor1() {
         return skor1;
     }
-    public long getSkor2(){
+
+    // 2. tarafin skorunu veriyor
+    public long getSkor2() {
         return skor2;
     }
-    public void setSkorlar(long skor1, long skor2){
-        if(skor1 <0 || skor2 <0)
-            throw new GecersizSkorException("Skor negatif olamamlıdır");
-        if (skor1 == skor2)
-            throw new GecersizSkorException("Skor berabere olamaz kazanan takım bi şekilde seçilmeli");
-        this.skor1= skor1;
+
+    // iki skoru beraber kontrol ediyor negatif ya da berabere olmasina izin vermiyor
+    // 0 skor serbest cunku valorantta 13-0 ya da satrancta 1-0 olabiliyor
+    public void setSkorlar(long skor1, long skor2) {
+        if (skor1 < 0 || skor2 < 0) {
+            throw new GecersizSkorException("Skor negatif olamaz.");
+        }
+        if (skor1 == skor2) {
+            throw new GecersizSkorException("Skor berabere olamaz.");
+        }
+        this.skor1 = skor1;
         this.skor2 = skor2;
     }
-    public String getAciklama(){
+
+    // oyunun aciklamasini veriyor
+    public String getAciklama() {
         return aciklama;
     }
-    public void setAciklama(String aciklama){
-        if (aciklama == null){
+
+    // dosya formatini bozacak karakterler girilirse engelliyo nolur nolmaz
+    public void setAciklama(String aciklama) {
+        if (aciklama == null) {
             this.aciklama = "";
             return;
         }
-        if ( aciklama.contains(";") || aciklama.contains(",") || aciklama.contains("@"))
-            throw new GecersizDegerException("','';' '@' harfleri açıkladma bulunuzamaz");
-        this.aciklama=aciklama.trim();
+        if (aciklama.contains(";") || aciklama.contains(",") || aciklama.contains("@")) {
+            throw new GecersizDegerException("Açıklama ';', ',' veya '@' karakteri içeremez.");
+        }
+        this.aciklama = aciklama.trim();
     }
-    // 1.Tarafın kazanıp kazanmadğını denetlenmesi
-    public boolean birinciTarafKazandiMi(){
+
+    // bu oyunu 1. taraf mi aldi ona bakiyo
+    public boolean birinciTarafKazandiMi() {
         return skor1 > skor2;
     }
-    String dosyaFormati(){
-        if (aciklama == null || aciklama.isEmpty())
+
+    // Mac dosyaya yazilirken skorlari tek parca metin haline getiriyo
+    String dosyaFormati() {
+        if (aciklama == null || aciklama.isEmpty()) {
             return skor1 + "-" + skor2;
+        }
         return skor1 + "-" + skor2 + "@" + aciklama;
     }
+
+    // ekranda okunakli gorunsun diye toString i ezdik
     @Override
-    public String toString(){
-        String ek = (aciklama==null || aciklama.isEmpty())?"": " (" + aciklama + ")";
-        return "Oyun "+ oyunNo + ":" + skor1 + " - " + skor2 + ek;
+    public String toString() {
+        String ek = (aciklama == null || aciklama.isEmpty()) ? "" : " (" + aciklama + ")";
+        return "Oyun " + oyunNo + ": " + skor1 + " - " + skor2 + ek;
     }
 }
