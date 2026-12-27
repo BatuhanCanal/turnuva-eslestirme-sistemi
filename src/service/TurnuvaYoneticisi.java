@@ -306,13 +306,7 @@ public class TurnuvaYoneticisi {
                     " bulunamadı"
             );
         }
-        turnuva
-            .getTurlar()
-            .computeIfAbsent(mac.getTurNo(), tur -> new ArrayList<>())
-            .add(mac);
-        if (mac.seriBittiMi()) {
-            turnuva.getTamamlananMaclar().add(mac);
-        }
+        turnuva.kayittanMacEkle(mac);
     }
 
     // Tüm veriyi siler.
