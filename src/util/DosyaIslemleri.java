@@ -91,6 +91,12 @@ public final class DosyaIslemleri {
         }
     }
 
+    // Yöneticiyi parametre olarak almadan kaydeder tek yönetici nesnesini kendisi bulur.
+    // Böylece diğer sınıflar sadece DosyaIslemleri.kaydet() yazarak kayıt yapabilir.
+    public static boolean kaydet() {
+        return kaydet(TurnuvaYoneticisi.getInstance());
+    }
+
     // Tüm veriyi dosyaya yazar. Sırasıyla turnuva, oyuncu, takım ve maç şeklinde yazar.
     public static synchronized boolean kaydet(TurnuvaYoneticisi yonetici) {
         File klasor = new File(VERI_KLASORU);
@@ -242,7 +248,7 @@ public final class DosyaIslemleri {
             Konsol.uyari(
                 "İlk açılış, boş veriyle başlanıyor (" +
                     VERI_DOSYASI +
-                    " bulunamadı.)"
+                    " bulunamadı)"
             );
             return;
         } catch (IOException e) {
@@ -256,11 +262,11 @@ public final class DosyaIslemleri {
             yonetici.maclariIndeksle();
         }
 
-        String ozet = okunan + " kayıt yüklendi.";
+        String ozet = okunan + " kayıt yüklendi";
         if (atlanan > 0) {
-            ozet += ", " + atlanan + " satır hatalı olduğu için atlandı.";
+            ozet += ", " + atlanan + " satır hatalı olduğu için atlandı";
         }
-        Konsol.basarili(ozet);
+        Konsol.basarili(ozet + ".");
     }
 
     // CSV satırından takım ve kadro oluşturur.
@@ -350,11 +356,11 @@ public final class DosyaIslemleri {
             }
         }
 
-        String ozet = eklenen + " kayıt eklendi.";
+        String ozet = eklenen + " kayıt eklendi";
         if (hatali > 0) {
             ozet += ", " + hatali + " satır hatalı.";
         }
-        Konsol.basarili(ozet);
+        Konsol.basarili(ozet + ".");
         return eklenen;
     }
 
