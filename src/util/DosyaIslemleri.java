@@ -358,7 +358,7 @@ public final class DosyaIslemleri {
 
         String ozet = eklenen + " kayıt eklendi";
         if (hatali > 0) {
-            ozet += ", " + hatali + " satır hatalı.";
+            ozet += ", " + hatali + " satır hatalı";
         }
         Konsol.basarili(ozet + ".");
         return eklenen;
