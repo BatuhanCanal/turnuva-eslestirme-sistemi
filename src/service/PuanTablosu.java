@@ -1,14 +1,25 @@
 package service;
+
 import model.Katilimci;
 import model.Turnuva;
 import util.EloHesaplayici;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+
+// turnuvadaki katilimcilari siralayip konsola duzgun hizali tablo olarak basiyor
+// kendi veri tutmuyor istatistikleri direkt katilimcilarin uzerinden okuyup yaziyo
 public class PuanTablosu {
-    private static final String YESIL = "\u001B[32m";
+
+    private static final String YESIL = "\u001B[32m";   // ilk 3 sirayi yesil gostermek icin
     private static final String SIFIRLA = "\u001B[0m";
+
+    // sadece puan tablosuna ozel esitlik bozma kurali oldugu icin ic sinif olarak yazdik
+    // sira: puan -> averaj -> galibiyet -> isim
     public class EsitlikBozmaSiralayici implements Comparator<Katilimci> {
+
+        // iki katilimciyi esitlik bozma sirasina gore karsilastiriyo
         @Override
         public int compare(Katilimci a, Katilimci b) {
             int puanFarki = Integer.compare(b.puanHesapla(), a.puanHesapla());
@@ -26,19 +37,25 @@ public class PuanTablosu {
             return a.getAd().compareToIgnoreCase(b.getAd());
         }
     }
-    // Varsayılan eşitlik bozma sırasıyla listeyi döndürür
+
+    // varsayilan esitlik bozma kuralina gore sirali listeyi veriyo
     public List<Katilimci> siraliListeGetir(Turnuva turnuva) {
         return siraliListeGetir(turnuva, new EsitlikBozmaSiralayici());
     }
-    // Seçilen herhangi bir Comparator ile sıralı listeyi döndürür
+
+    // menuden secilen herhangi bi Comparator a gore siralayip kopya liste donuyor
     public List<Katilimci> siraliListeGetir(Turnuva turnuva, Comparator<Katilimci> siralayici) {
         List<Katilimci> liste = new ArrayList<>(turnuva.getKatilimcilar());
         liste.sort(siralayici);
         return liste;
     }
+
+    // varsayilan siralamayla puan tablosunu ekrana yazdiriyor
     public void yazdir(Turnuva turnuva) {
         yazdir(turnuva, new EsitlikBozmaSiralayici());
     }
+
+    // secilen siralamayla sutunlari printf ile hizalayip ilk 3 sirayi yesil basiyor
     public void yazdir(Turnuva turnuva, Comparator<Katilimci> siralayici) {
         List<Katilimci> liste = siraliListeGetir(turnuva, siralayici);
         if (liste.isEmpty()) {
@@ -47,7 +64,9 @@ public class PuanTablosu {
         }
         System.out.println("\n══ " + turnuva.getAd() + " — PUAN TABLOSU ══");
         System.out.printf("%-4s %-22s %4s %4s %4s %9s %6s %6s%n",
-                "#", "Katılımcı", "O", "G", "M", "Averaj", "ELO", "Puan");;
+                "#", "Katılımcı", "O", "G", "M", "Averaj", "ELO", "Puan");
+        System.out.println("-------------------------------------------------------------------");
+
         for (int i = 0; i < liste.size(); i++) {
             Katilimci k = liste.get(i);
             String satir = String.format("%-4d %-22s %4d %4d %4d %+9d %6d %6d",

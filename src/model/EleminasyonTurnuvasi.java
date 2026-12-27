@@ -1,24 +1,32 @@
 package model;
+
 import java.time.LocalDate;
-import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
+
+// tek elemeli turnuva kaybeden direkt eleniyo kazanan bi ust tura cikiyo
+// burda hem tek boyutlu tohum dizisi hem de cok boyutlu agac dizisi kullaniyoz
 public class EleminasyonTurnuvasi extends Turnuva {
 
-    private Katilimci[] tohumlar;
-    private Mac[][] agac;         // Tunruva ağacı için maçları ve turu tutcak indeksşer
+    private Katilimci[] tohumlar; // elo sirasina gore dizilen katilimcilar
+    private Mac[][] agac;         // tur ve mac sirasina gore eleme agaci
     private int toplamTurSayisi;
 
+    // yeni eleme turnuvasi acarken ust sinifin yapicisini cagiriyo
     public EleminasyonTurnuvasi(String ad, Oyun oyun, MacFormati format,
                                 LocalDate baslangicTarihi, LocalDate kayitSonTarihi, int turArasiGun) {
         super(ad, oyun, format, baslangicTarihi, kayitSonTarihi, turArasiGun);
     }
 
+    // dosyadan yuklerken eski turnuvaNo ile olusturuyor
     public EleminasyonTurnuvasi(int turnuvaNo, String ad, Oyun oyun, MacFormati format,
                                 LocalDate baslangicTarihi, LocalDate kayitSonTarihi, int turArasiGun) {
         super(turnuvaNo, ad, oyun, format, baslangicTarihi, kayitSonTarihi, turArasiGun);
     }
 
+    // katilimcilari elo ya gore siralayip standart agac sirasiyla ilk turu kuruyor
+    // 1. ve 2. tohum yari finalde karsilasmasin diye 8 kiside 1-8, 4-5, 2-7, 3-6 sirasini uretiyoz
     @Override
     public List<Mac> eslesmeOlustur() {
         List<Katilimci> hazirlar = new ArrayList<>(checkInYapanlar());
@@ -26,8 +34,10 @@ public class EleminasyonTurnuvasi extends Turnuva {
         if (hazirlar.size() < 2) {
             return ilkTur;
         }
-        // ELO'ya göre sırala
-        Collections.sort(hazirlar);
+
+        Collections.sort(hazirlar); // Katilimci daki compareTo elo ya gore yuksekten dusuge siraliyor
+
+        // katilimci sayisina yeten en kucuk 2 nin kuvvetini buluyoz (4, 8, 16...)
         int boyut = 1;
         int turSayisi = 0;
         while (boyut < hazirlar.size()) {
@@ -35,11 +45,13 @@ public class EleminasyonTurnuvasi extends Turnuva {
             turSayisi++;
         }
         this.toplamTurSayisi = turSayisi;
+
         this.tohumlar = new Katilimci[boyut];
         for (int i = 0; i < hazirlar.size(); i++) {
             tohumlar[i] = hazirlar.get(i);
         }
 
+        // standart agac sirasini uretiyor boylece en guclu iki kisi ancak finalde karsilasiyor
         List<Integer> sira = new ArrayList<>();
         sira.add(0);
         while (sira.size() < boyut) {
@@ -51,12 +63,13 @@ public class EleminasyonTurnuvasi extends Turnuva {
             }
             sira = yeni;
         }
-        // Turnuca ağacının gitilemis
+
+        // her turda mac sayisi yariya indiginden cok boyutlu diziyi ona gore aciyoz
         this.agac = new Mac[turSayisi][];
         for (int r = 0; r < turSayisi; r++) {
             agac[r] = new Mac[boyut >> (r + 1)];
         }
-        // İlk turun maçlarını oluştur
+
         for (int i = 0; i < boyut / 2; i++) {
             Katilimci a = tohumlar[sira.get(2 * i)];
             Katilimci b = tohumlar[sira.get(2 * i + 1)];
@@ -66,7 +79,7 @@ public class EleminasyonTurnuvasi extends Turnuva {
             }
             Mac mac = yeniMacOlustur(a, b, 1);
             if (b == null) {
-                sonucuIsle(mac);
+                sonucuIsle(mac); // bay maci direkt bitmis sayiliyor
             }
             agac[0][i] = mac;
             ilkTur.add(mac);
@@ -74,6 +87,7 @@ public class EleminasyonTurnuvasi extends Turnuva {
         return ilkTur;
     }
 
+    // katilimci sayisi 2 nin kuvveti degilse en yuksek elo lu kisi ilk bay i aliyor
     @Override
     public Katilimci bayAta(List<Katilimci> katilimcilar) {
         if (katilimcilar == null || katilimcilar.size() < 2) {
@@ -84,13 +98,14 @@ public class EleminasyonTurnuvasi extends Turnuva {
             boyut *= 2;
         }
         if (boyut == katilimcilar.size()) {
-            return null; // Tam 2'nin kuvveti -> bay yok
+            return null; // tam 2 nin kuvvetiyse kimse bay gecmiyo
         }
         List<Katilimci> kopya = new ArrayList<>(katilimcilar);
         Collections.sort(kopya);
-        return kopya.get(0); // En yüksek ELO'lu katılımcı ilk bayı alır
+        return kopya.get(0);
     }
 
+    // onceki turdaki tum maclar bittiyse kazananlari ikiser ikiser eslestirip yeni tur aciyo
     @Override
     public List<Mac> sonrakiTuruOlustur() {
         List<Mac> yeniMaclar = new ArrayList<>();
@@ -102,12 +117,12 @@ public class EleminasyonTurnuvasi extends Turnuva {
         }
         int mevcutTur = getTurlar().lastKey();
         if (mevcutTur >= toplamTurSayisi) {
-            return yeniMaclar; // Final zaten oluştu
+            return yeniMaclar; // final zaten acilmissa baska tur yok
         }
         List<Mac> oncekiTur = getTurlar().get(mevcutTur);
         for (Mac m : oncekiTur) {
             if (!m.seriBittiMi()) {
-                return yeniMaclar; // Önceki tur henüz bitmedi
+                return yeniMaclar; // onceki turda bitmeyen mac varsa bekle
             }
         }
         int yeniTur = mevcutTur + 1;
@@ -122,7 +137,8 @@ public class EleminasyonTurnuvasi extends Turnuva {
         }
         return yeniMaclar;
     }
-    // Dosyadan yükleme sonrası turlar haritasından Mac agacı dizisini yeniden kurar
+
+    // dosyadan yukleme sonrasi turlar haritasina bakip cok boyutlu agac dizisini bastan kuruyo
     public void agaciYenidenKur() {
         if (getTurlar().isEmpty() || !getTurlar().containsKey(1)) {
             return;
@@ -148,6 +164,8 @@ public class EleminasyonTurnuvasi extends Turnuva {
             }
         }
     }
+
+    // agac dizisini ic ice donguyle dolasip ekrana basilacak tur tur metni hazirliyor
     public String agacMetniOlustur() {
         if (agac == null) {
             agaciYenidenKur();
@@ -177,6 +195,8 @@ public class EleminasyonTurnuvasi extends Turnuva {
         }
         return sb.toString();
     }
+
+    // sondan basa gore turun adini veriyor (final yari final ceyrek final gibi)
     public String turAdiGetir(int turIndeks) {
         int kalan = toplamTurSayisi - turIndeks;
         if (kalan == 1) {
@@ -189,16 +209,19 @@ public class EleminasyonTurnuvasi extends Turnuva {
         return "Tur " + (turIndeks + 1);
     }
 
+    // ekranda gorunecek format adi
     @Override
     public String formatAdi() {
         return "Eleme";
     }
 
+    // veriler.txt ye yazilacak tur kodu
     @Override
     protected String turKodu() {
         return "ELEME";
     }
 
+    // son turdaki final maci oynandiysa turnuva bitmis sayiliyor
     @Override
     public boolean bittiMi() {
         if (toplamTurSayisi == 0 && !getTurlar().isEmpty()) {
@@ -215,6 +238,7 @@ public class EleminasyonTurnuvasi extends Turnuva {
         return finalMaci.getDurum() == MacDurumu.OYNANDI || finalMaci.getDurum() == MacDurumu.HUKMEN;
     }
 
+    // final macinin kazananini sampiyon olarak donuyor
     @Override
     public Katilimci sampiyon() {
         if (!bittiMi()) {
@@ -223,14 +247,17 @@ public class EleminasyonTurnuvasi extends Turnuva {
         return getTurlar().get(toplamTurSayisi).get(0).kazananGetir();
     }
 
+    // tohum dizisini veriyor
     public Katilimci[] getTohumlar() {
         return tohumlar;
     }
 
+    // cok boyutlu agac dizisini veriyor
     public Mac[][] getAgac() {
         return agac;
     }
 
+    // toplam tur sayisini veriyor
     public int getToplamTurSayisi() {
         return toplamTurSayisi;
     }
