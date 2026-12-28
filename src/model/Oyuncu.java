@@ -162,6 +162,6 @@ public class Oyuncu extends Katilimci {
 
     // Kimliği doğrulayıp atar.
     public final void setOyunIciId(String oyunIciId) {
-        this.oyunIciId = oyunIciId;
+        this.oyunIciId = oyunIciIdDogrula(oyunIciId);
     }
 }
