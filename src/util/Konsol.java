@@ -3,12 +3,15 @@ package util;
 public final class Konsol {
 
     // Renkli metin yazımı için bir sınıf oluşturuluyor.
-    // ANSI kodları ile renkler oluşturuluyor.
+    // ANSI kodları ile renkler oluşturuluyor. Açık tonlar koyu arka planda daha iyi okunuyor.
     public static final String SIFIRLA = "\u001B[0m";
-    public static final String KIRMIZI = "\u001B[31m";
-    public static final String YESIL = "\u001B[32m";
-    public static final String SARI = "\u001B[33m";
-    public static final String MAVI = "\u001B[34m";
+    public static final String KIRMIZI = "\u001B[91m";
+    public static final String YESIL = "\u001B[92m";
+    public static final String SARI = "\u001B[93m";
+    public static final String MAVI = "\u001B[94m";
+    public static final String MOR = "\u001B[95m";
+    public static final String CAMGOBEGI = "\u001B[96m";
+    public static final String GRI = "\u001B[90m";
     public static final String KALIN = "\u001B[1m";
 
     // Nesne oluşturulmasın diye private yapıldı.
@@ -43,5 +46,24 @@ public final class Konsol {
     public static void baslik(String metin) {
         System.out.println();
         yaz("══ " + metin + " ══", KALIN + MAVI);
+    }
+
+    // Ekranı temizler ve imleci en üste alır.
+    public static void ekraniTemizle() {
+        System.out.print("\u001B[H\u001B[2J");
+        System.out.flush();
+    }
+
+    // Maç ve check-in durumlarını renkli hale getirir.
+    public static String durumRenklendir(String metin) {
+        return metin
+            .replace("[OYNANDI]", YESIL + "[OYNANDI]" + SIFIRLA)
+            .replace("[PLANLANDI]", SARI + "[PLANLANDI]" + SIFIRLA)
+            .replace("[HUKMEN]", MOR + "[HUKMEN]" + SIFIRLA)
+            .replace("[GÜNÜ GEÇTİ!]", KIRMIZI + "[GÜNÜ GEÇTİ!]" + SIFIRLA)
+            .replace("[HAZIR]", YESIL + "[HAZIR]" + SIFIRLA)
+            .replace("[BEKLİYOR]", SARI + "[BEKLİYOR]" + SIFIRLA)
+            .replace("— BAY", GRI + "— BAY" + SIFIRLA)
+            .replace("— oynanmadı", GRI + "— oynanmadı" + SIFIRLA);
     }
 }

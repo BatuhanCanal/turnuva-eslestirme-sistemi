@@ -2,6 +2,7 @@ package service;
 
 import model.Mac;
 import model.Turnuva;
+import util.Konsol;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -42,8 +43,7 @@ public class SimulasyonThread extends Thread {
             return;
         }
         String tarihStr = TARIH_FORMATI.format(turMaclari.get(0).getMacGunu());
-        System.out.println("\n══ " + turnuva.getAd() + " — Tur " + turNo
-                + " Simülasyonu (" + tarihStr + ") ══");
+        Konsol.baslik(turnuva.getAd() + " — Tur " + turNo + " Simülasyonu (" + tarihStr + ")");
 
         List<Thread> macThreadleri = new ArrayList<>();
         try {
@@ -70,12 +70,12 @@ public class SimulasyonThread extends Thread {
             System.out.println("--- Tur " + turNo + " Sonuçları ---");
             for (Mac m : turMaclari) {
                 if (m.getTaraf2() == null) {
-                    System.out.println("  " + m.getTaraf1().getAd() + " — BAY");
+                    Konsol.yaz(Konsol.durumRenklendir("  " + m.getTaraf1().getAd() + " — BAY"));
                 } else {
-                    System.out.println("  " + m.getTaraf1().getAd() + " "
+                    Konsol.yaz(Konsol.durumRenklendir("  " + m.getTaraf1().getAd() + " "
                             + m.taraf1GalibiyetSayisi() + " - " + m.taraf2GalibiyetSayisi()
                             + " " + m.getTaraf2().getAd()
-                            + " [" + m.getDurum() + "]");
+                            + " [" + m.getDurum() + "]"));
                 }
             }
             System.out.println("Turnuvada tamamlanan toplam maç: "

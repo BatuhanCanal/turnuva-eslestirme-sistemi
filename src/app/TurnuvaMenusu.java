@@ -73,7 +73,7 @@ public class TurnuvaMenusu {
         for (int i = 0; i < katilimcilar.size(); i++) {
             Katilimci k = katilimcilar.get(i);
             String durum = k.isCheckInYapti() ? "[HAZIR]" : "[BEKLİYOR]";
-            System.out.println((i + 1) + ") " + k.getAd() + " " + durum);
+            Konsol.yaz(Konsol.durumRenklendir((i + 1) + ") " + k.getAd() + " " + durum));
         }
 
         if (Menu.evetHayirOku("Tüm katılımcılar için toplu check-in yapılsın mı? (E/H): ")) {
@@ -127,7 +127,7 @@ public class TurnuvaMenusu {
             int turNo = girdi.getKey();
             List<Mac> maclar = girdi.getValue();
             String tarih = maclar.isEmpty() ? "" : " (" + TARIH_FORMATI.format(maclar.get(0).getMacGunu()) + ")";
-            System.out.println("\n══ Tur " + turNo + tarih + " ══");
+            Konsol.baslik("Tur " + turNo + tarih);
 
             for (Mac m : maclar) {
                 String gecmisEtiket = "";
@@ -139,14 +139,14 @@ public class TurnuvaMenusu {
                     gecmisSayisi++;
                 }
                 if (m.getTaraf2() == null) {
-                    System.out.println("  #" + m.getMacNo() + " " + m.getTaraf1().getAd() + " — BAY");
+                    Konsol.yaz(Konsol.durumRenklendir("  #" + m.getMacNo() + " " + m.getTaraf1().getAd() + " — BAY"));
                 } else if (m.getDurum() == MacDurumu.OYNANDI || m.getDurum() == MacDurumu.HUKMEN) {
-                    System.out.println("  #" + m.getMacNo() + " " + m.getTaraf1().getAd() + " "
+                    Konsol.yaz(Konsol.durumRenklendir("  #" + m.getMacNo() + " " + m.getTaraf1().getAd() + " "
                             + m.taraf1GalibiyetSayisi() + " - " + m.taraf2GalibiyetSayisi()
-                            + " " + m.getTaraf2().getAd() + " [" + m.getDurum() + "]");
+                            + " " + m.getTaraf2().getAd() + " [" + m.getDurum() + "]"));
                 } else {
-                    System.out.println("  #" + m.getMacNo() + " " + m.getTaraf1().getAd()
-                            + " vs " + m.getTaraf2().getAd() + " [" + m.getDurum() + "]" + gecmisEtiket);
+                    Konsol.yaz(Konsol.durumRenklendir("  #" + m.getMacNo() + " " + m.getTaraf1().getAd()
+                            + " vs " + m.getTaraf2().getAd() + " [" + m.getDurum() + "]" + gecmisEtiket));
                 }
             }
         }
@@ -180,7 +180,7 @@ public class TurnuvaMenusu {
 
         Konsol.baslik("OYNANMAMIŞ MAÇLAR — " + turnuva.getAd());
         for (int i = 0; i < bekleyenler.size(); i++) {
-            System.out.println((i + 1) + ") " + bekleyenler.get(i));
+            Konsol.yaz(Konsol.durumRenklendir((i + 1) + ") " + bekleyenler.get(i)));
         }
         int secim = Menu.sayiOku("Maç seçin (0: İptal): ", 0, bekleyenler.size());
         if (secim == 0) {
@@ -304,7 +304,7 @@ public class TurnuvaMenusu {
         // pattern matching yerine klasik downcast yapiyoz gereksinimde acikca gorunsun diye
         EleminasyonTurnuvasi eleme = (EleminasyonTurnuvasi) turnuva;
         Konsol.baslik("ELEME AĞACI — " + eleme.getAd());
-        System.out.println(eleme.agacMetniOlustur());
+        Konsol.yaz(Konsol.durumRenklendir(eleme.agacMetniOlustur()));
 
         if (eleme.bittiMi() && eleme.sampiyon() != null) {
             Konsol.basarili("ŞAMPİYON: " + eleme.sampiyon().getAd());

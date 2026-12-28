@@ -37,6 +37,27 @@ public class Menu {
         DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final int TUR_ARASI_EN_FAZLA_GUN = 30;
     private static final Scanner GIRDI = new Scanner(System.in);
+
+    // Menünün üstündeki başlık. Blok karakterlerle çizildi, 80 sütunluk konsola sığıyor.
+    private static final String[] BASLIK_GAZI = {
+        "                                                  ▄▄",
+        "                           ▄▄▄▄     ▄▄    ▄▄▄▄▄▄  ▄▄",
+        "                         ▄█▀▀▀▀▀   ████   ▀▀▀███  ██",
+        "                        ▄██  ▄▄▄  ▄██▀██    ██▀   ██",
+        "                         ██  ▀██  ██▄▄██▄ ▄██     ██",
+        "                         ▀██████ ██▀  ▀██▄██████  ██",
+    };
+    private static final String[] BASLIK_ESLESTIRME = {
+        "                                               ▄▄",
+        "  ▄▄▄▄▄   ▄▄▄▄   ▄▄     ▄▄▄▄▄   ▄▄▄▄  ▄▄▄▄▄▄▄  ▄▄  ▄▄▄▄▄   ▄▄▄   ▄▄▄  ▄▄▄▄▄",
+        "  ██▀▀▀▀ ██▀▀▀▀  ██     ██▀▀▀▀ ██▀▀▀▀ ▀▀▀██▀▀  ██  ██▀▀██  ███▄ ▄███  ██▀▀▀▀",
+        "  ███▄▄  ███▄▄   ██     ███▄▄  ███▄▄     ██    ██  ██▄▄█▀  ██▀█▄█▀██  ███▄▄",
+        "  ██       ▀▀██  ██     ██       ▀▀██    ██    ██  ██▀▀█▄  ██ ██▀ ██  ██",
+        "  █████▄ █████▀  █████▄ █████▄ █████▀    ██    ██  ██  ▀█▄ ██     ██  █████▄",
+        "           ▄█                    ▄█",
+    };
+
+    private boolean ilkGosterim = true; // ilk açılışta ekran temizlenmesin diye
     private final TurnuvaYoneticisi yonetici;
 
     // Turnuva ekranları bu nesnede. Aynı Scanner verilir ki iki ayrı Scanner olmasın.
@@ -117,9 +138,20 @@ public class Menu {
         Konsol.basarili("Veriler kaydedildi. Görüşmek üzere!");
     }
 
+    // Menüdeki grup başlığını mor yazar.
+    private static void grupBasligi(String ad) {
+        System.out.println();
+        Konsol.yaz("  ── " + ad + " ──", Konsol.KALIN + Konsol.MOR);
+    }
+
+    // Menü seçeneğini numarası renkli olacak şekilde yazar.
+    private static void secenek(int no, String metin) {
+        System.out.printf("%s%4d%s  %s%n", Konsol.CAMGOBEGI, no, Konsol.SIFIRLA, metin);
+    }
+
     // Kullanıcı Enter'a basana kadar bekler. Böylece sonuç menünün altında kaybolmaz.
     private static void devamEt() {
-        System.out.print("\nDevam etmek için Enter'a basın...");
+        System.out.print("\n" + Konsol.GRI + "Devam etmek için Enter'a basın..." + Konsol.SIFIRLA);
         if (GIRDI.hasNextLine()) {
             GIRDI.nextLine();
         }
@@ -127,21 +159,38 @@ public class Menu {
 
     // Ana menü seçeneklerini yazdırır.
     private void menuyuYazdir() {
-        Konsol.baslik("TURNUVA EŞLEŞTİRME VE MAÇ TAKİP SİSTEMİ");
-        Konsol.yaz(" 1  Yeni turnuva oluştur");
-        Konsol.yaz(" 2  Katılımcı kaydet (oyuncu / takım)");
-        Konsol.yaz(" 3  CSV'den toplu kayıt");
-        Konsol.yaz(" 4  Katılımcı güncelle / sil");
-        Konsol.yaz(" 5  Check-in ve eşleştirme yap");
-        Konsol.yaz(" 6  Fikstürü görüntüle");
-        Konsol.yaz(" 7  Maç sonucu gir / hükmen");
-        Konsol.yaz(" 8  Puan tablosu (sıralama seçimiyle)");
-        Konsol.yaz(" 9  Eleme ağacını göster");
-        Konsol.yaz("10  Katılımcı ara");
-        Konsol.yaz("11  Tur simülasyonu başlat");
-        Konsol.yaz("12  Discord çıktısı oluştur");
-        Konsol.yaz("13  Verileri yeniden yükle");
-        Konsol.yaz(" 0  Çıkış");
+        if (!ilkGosterim) {
+            Konsol.ekraniTemizle(); // ilk açılışta yükleme mesajı görünsün diye temizlenmez
+        }
+        ilkGosterim = false;
+        System.out.println();
+        for (String satir : BASLIK_GAZI) {
+            Konsol.yaz(satir, Konsol.KALIN + Konsol.MAVI);
+        }
+        System.out.println();
+        for (String satir : BASLIK_ESLESTIRME) {
+            Konsol.yaz(satir, Konsol.KALIN);
+        }
+        Konsol.yaz("                  Turnuva Eşleştirme ve Maç Takip Sistemi", Konsol.MAVI);
+
+        grupBasligi("KAYIT");
+        secenek(1, "Yeni turnuva oluştur");
+        secenek(2, "Katılımcı kaydet (oyuncu / takım)");
+        secenek(3, "CSV'den toplu kayıt");
+        secenek(4, "Katılımcı güncelle / sil");
+        grupBasligi("TURNUVA");
+        secenek(5, "Check-in ve eşleştirme yap");
+        secenek(6, "Fikstürü görüntüle");
+        secenek(7, "Maç sonucu gir / hükmen");
+        secenek(8, "Puan tablosu (sıralama seçimiyle)");
+        secenek(9, "Eleme ağacını göster");
+        grupBasligi("ARAÇLAR");
+        secenek(10, "Katılımcı ara");
+        secenek(11, "Tur simülasyonu başlat");
+        secenek(12, "Discord çıktısı oluştur");
+        secenek(13, "Verileri yeniden yükle");
+        System.out.println();
+        Konsol.yaz("   0  Çıkış", Konsol.KIRMIZI);
     }
 
     // Kullanıcıdan bilgileri alıp lig, çift devreli lig ya da eleme turnuvası oluşturur.
@@ -617,7 +666,7 @@ public class Menu {
         if (!istem.endsWith(":")) {
             istem += ":";
         }
-        System.out.print(istem + " ");
+        System.out.print(Konsol.KALIN + Konsol.CAMGOBEGI + istem + Konsol.SIFIRLA + " ");
         if (!GIRDI.hasNextLine()) {
             throw new NoSuchElementException("Girdi akışı kapandı.");
         }
