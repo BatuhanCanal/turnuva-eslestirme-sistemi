@@ -103,6 +103,9 @@ public class Menu {
                     default:
                         Konsol.uyari("Geçersiz seçim."); // sayiOku aralığı kontrol etse de olsun
                 }
+                if (calisiyor) {
+                    devamEt(); // sonuç ekranda kalsın Enter'a basınca menü gelsin
+                }
             } catch (NoSuchElementException e) {
                 // Girdi kapandıysa sonsuz döngüye girmeden çıkılır.
                 Konsol.uyari("Girdi sona erdi, program kapatılıyor.");
@@ -112,6 +115,14 @@ public class Menu {
 
         DosyaIslemleri.kaydet(yonetici);
         Konsol.basarili("Veriler kaydedildi. Görüşmek üzere!");
+    }
+
+    // Kullanıcı Enter'a basana kadar bekler. Böylece sonuç menünün altında kaybolmaz.
+    private static void devamEt() {
+        System.out.print("\nDevam etmek için Enter'a basın...");
+        if (GIRDI.hasNextLine()) {
+            GIRDI.nextLine();
+        }
     }
 
     // Ana menü seçeneklerini yazdırır.
