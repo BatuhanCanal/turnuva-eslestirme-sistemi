@@ -5,7 +5,8 @@ Grup üyeleri:
   Batuhan Canal - 25181616033
   Alper Gülender - 25181616029
 
-Tanıtım videosu: <video linki>
+Tanıtım videosu (YouTube, Liste Dışı): https://youtu.be/i7Uc0aic66M
+Kaynak kod (GitHub): https://github.com/BatuhanCanal/turnuva-eslestirme-sistemi
 
 
 1. PROJE HAKKINDA
